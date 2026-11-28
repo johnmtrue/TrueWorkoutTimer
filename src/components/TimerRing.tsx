@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/lib/theme';
 import { formatTime } from '@/lib/format';
@@ -20,7 +20,7 @@ function phaseColor(phase: TimerPhase): string {
 
 export function TimerRing({ remainingMs, progress, phase, label, running }: Props) {
   const accent = phaseColor(phase);
-  const pulse = useRef(new Animated.Value(1)).current;
+  const [pulse] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     if (!running) {

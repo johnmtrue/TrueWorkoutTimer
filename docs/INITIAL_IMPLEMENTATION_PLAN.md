@@ -40,7 +40,7 @@ The MVP UI and timer engine are already in the repo:
 | Expo config | `app.json`, `package.json` | Done |
 | Local Node toolchain | machine dependency | **Done** (Node v26.13.1, npm 12.2.3; `npm install` OK) |
 | Verified demo run | web / Expo Go | **Done** (web smoke test on :3847; Expo Go optional) |
-| Lint + typecheck gate | `npm run lint`, `npm run typecheck` | **Not done** |
+| Lint + typecheck gate | `npm run lint`, `npm run typecheck` | **Done** (eslint-config-expo installed; TimerRing lint fix) |
 
 ## Phases
 
@@ -89,19 +89,21 @@ Running at `http://localhost:3847`.
 
 **Exit criteria:** All three modes behave as in the table above on web. ✅ Met.
 
-### Phase 2 — Quality gate
+### Phase 2 — Quality gate ✅
 
-1. Run:
+1. [x] Run:
 
 ```powershell
 npm run typecheck
 npm run lint
 ```
 
-2. Fix any failures from the smoke test or these commands.
-3. Re-run the Phase 1 checklist after fixes.
+2. [x] Fix any failures from the smoke test or these commands.
+   - `expo lint` auto-installed `eslint` + `eslint-config-expo` and created `eslint.config.js`
+   - Fixed `src/components/TimerRing.tsx` (`useRef(...).current` during render → `useState(() => new Animated.Value(1))`)
+3. [x] Re-run the Phase 1 checklist after fixes. (Home + Standard complete path re-verified on web.)
 
-**Exit criteria:** Typecheck and lint clean; smoke checklist still passes.
+**Exit criteria:** Typecheck and lint clean; smoke checklist still passes. ✅ Met.
 
 ### Phase 3 — Optional native check (Windows)
 
@@ -127,7 +129,7 @@ Confirm beeps and haptics on device; keep-awake keeps the screen on during a sho
 - [x] Web demo runs via `npm run web`
 - [x] Standard / Repeat / Work–Rest verified with correct beeps
 - [x] Pause, resume, reset verified
-- [ ] `npm run typecheck` and `npm run lint` pass
+- [x] `npm run typecheck` and `npm run lint` pass
 - [ ] (Optional) Android Expo Go / emulator verified
 
 ## Suggested follow-ups (after MVP)
