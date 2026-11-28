@@ -6,6 +6,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ControlBar } from '@/components/ControlBar';
 import { TimerRing } from '@/components/TimerRing';
+import { APP_NAME } from '@/constants/app';
 import { getMode, type TimerModeId } from '@/constants/modes';
 import { useBeeps } from '@/hooks/useBeeps';
 import { useWorkoutTimer } from '@/hooks/useWorkoutTimer';
@@ -42,7 +43,9 @@ export default function TimerScreen() {
   });
 
   useEffect(() => {
-    void activateKeepAwakeAsync('trueworkouttimer-timer');
+    void activateKeepAwakeAsync('trueworkouttimer-timer').catch(() => {
+      // Web may deny Screen Wake Lock; timer should still run without it.
+    });
     return () => {
       void deactivateKeepAwake('trueworkouttimer-timer');
     };
@@ -101,7 +104,7 @@ export default function TimerScreen() {
         </View>
 
         <View style={styles.center}>
-          <Text style={styles.brand}>TrueWorkoutTimer</Text>
+          <Text style={styles.brand}>{APP_NAME}</Text>
           <TimerRing
             remainingMs={timer.remainingMs}
             progress={timer.progress}

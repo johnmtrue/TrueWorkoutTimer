@@ -39,7 +39,7 @@ The MVP UI and timer engine are already in the repo:
 | UI pieces | `src/components/*`, `src/lib/theme.ts` | Done |
 | Expo config | `app.json`, `package.json` | Done |
 | Local Node toolchain | machine dependency | **Done** (Node v26.13.1, npm 12.2.3; `npm install` OK) |
-| Verified demo run | web / Expo Go | **Not done** |
+| Verified demo run | web / Expo Go | **Done** (web smoke test on :3847; Expo Go optional) |
 | Lint + typecheck gate | `npm run lint`, `npm run typecheck` | **Not done** |
 
 ## Phases
@@ -66,24 +66,28 @@ npm install
 
 **Exit criteria:** `npm install` completes; `node_modules` exists. ✅ Met.
 
-### Phase 1 — Demo smoke test (web first)
+### Phase 1 — Demo smoke test (web first) ✅
 
-1. Start the web demo:
+1. [x] Start the web demo:
 
 ```powershell
 npm run web
 ```
 
-2. Manual checklist in the browser (port **3847**):
-   - [ ] Brand / home loads; all three modes selectable
-   - [ ] Duration steppers update work (and rest for Work / Rest)
-   - [ ] **Standard**: counts down, double beep, shows complete, stops
-   - [ ] **Repeat**: restarts after each round with double beep
-   - [ ] **Work / Rest**: single beep into work, double beep into rest, then next round
-   - [ ] Pause / resume preserves remaining time; reset returns to ready
-3. Optional phone path: `npm start` → scan QR with Expo Go (same Wi‑Fi).
+Running at `http://localhost:3847`.
 
-**Exit criteria:** All three modes behave as in the table above on web.
+2. Manual checklist in the browser (port **3847**):
+   - [x] Brand / home loads; all three modes selectable
+   - [x] Duration steppers update work (and rest for Work / Rest)
+   - [x] **Standard**: counts down, double beep, shows complete, stops
+   - [x] **Repeat**: restarts after each round with double beep
+   - [x] **Work / Rest**: single beep into work, double beep into rest, then next round
+   - [x] Pause / resume preserves remaining time; reset returns to ready
+3. Optional phone path: `npm start` → scan QR with Expo Go (same Wi‑Fi). *(Deferred; web exit criteria met.)*
+
+**Fix applied during smoke test:** `activateKeepAwakeAsync` rejection on web (“Wake Lock permission request denied”) is caught in `src/app/timer.tsx` so the timer screen still loads.
+
+**Exit criteria:** All three modes behave as in the table above on web. ✅ Met.
 
 ### Phase 2 — Quality gate
 
@@ -120,9 +124,9 @@ Confirm beeps and haptics on device; keep-awake keeps the screen on during a sho
 ## Done checklist
 
 - [x] Node.js installed; `npm install` succeeds
-- [ ] Web demo runs via `npm run web`
-- [ ] Standard / Repeat / Work–Rest verified with correct beeps
-- [ ] Pause, resume, reset verified
+- [x] Web demo runs via `npm run web`
+- [x] Standard / Repeat / Work–Rest verified with correct beeps
+- [x] Pause, resume, reset verified
 - [ ] `npm run typecheck` and `npm run lint` pass
 - [ ] (Optional) Android Expo Go / emulator verified
 

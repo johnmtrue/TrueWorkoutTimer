@@ -7,6 +7,7 @@ import {
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
 import { ActivityIndicator, View } from 'react-native';
+import { APP_NAME } from '@/constants/app';
 import { colors } from '@/lib/theme';
 
 export default function RootLayout() {
@@ -28,7 +29,13 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          title: APP_NAME,
+        }}
+      />
     </>
   );
 }

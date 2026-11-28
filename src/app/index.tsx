@@ -12,7 +12,9 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModeCard } from '@/components/ModeCard';
 import { TimeStepper } from '@/components/TimeStepper';
+import { APP_NAME } from '@/constants/app';
 import { MODES, type TimerModeId } from '@/constants/modes';
+import { exitApp } from '@/lib/exitApp';
 import { colors, spacing } from '@/lib/theme';
 
 export default function HomeScreen() {
@@ -52,7 +54,17 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.hero}>
-            <Text style={styles.brand}>TrueWorkoutTimer</Text>
+            <View style={styles.heroTop}>
+              <Text style={styles.brand}>{APP_NAME}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Exit app"
+                onPress={exitApp}
+                style={({ pressed }) => [styles.exitButton, pressed && styles.ctaPressed]}
+              >
+                <Text style={styles.exitButtonText}>Exit</Text>
+              </Pressable>
+            </View>
             <Text style={styles.tagline}>
               Workout timers with clear beep cues for every round.
             </Text>
@@ -155,12 +167,36 @@ const styles = StyleSheet.create({
   hero: {
     gap: spacing.sm,
   },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
   brand: {
+    flex: 1,
     fontFamily: 'BebasNeue_400Regular',
-    fontSize: 72,
-    lineHeight: 72,
+    fontSize: 64,
+    lineHeight: 64,
     color: colors.ink,
     letterSpacing: 1,
+  },
+  exitButton: {
+    marginTop: 8,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: 'rgba(18, 36, 31, 0.12)',
+  },
+  exitButtonText: {
+    fontFamily: 'DMSans_700Bold',
+    fontSize: 14,
+    color: colors.ink,
   },
   tagline: {
     fontFamily: 'DMSans_400Regular',
