@@ -151,7 +151,7 @@ Fixes from this phase:
 
 Not required to finish the initial implementation:
 
-1. Persist last-used mode and durations (AsyncStorage / SecureStore as appropriate)
+1. [x] Persist last-used mode and durations (`@react-native-async-storage/async-storage` via `useTimerPreferences`)
 2. Round-count limit for Repeat and Work / Rest
 3. Pre-start countdown (3-2-1)
 4. Background-safe cues (`enableBackgroundPlayback` + audio mode changes)

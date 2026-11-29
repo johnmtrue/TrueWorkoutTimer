@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -13,16 +13,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModeCard } from '@/components/ModeCard';
 import { TimeStepper } from '@/components/TimeStepper';
 import { APP_NAME } from '@/constants/app';
-import { MODES, type TimerModeId } from '@/constants/modes';
+import { MODES } from '@/constants/modes';
+import { useTimerPreferences } from '@/hooks/useTimerPreferences';
 import { exitApp } from '@/lib/exitApp';
 import { colors, spacing } from '@/lib/theme';
 
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const wide = width >= 760;
-  const [modeId, setModeId] = useState<TimerModeId>('interval');
-  const [workSeconds, setWorkSeconds] = useState(40);
-  const [restSeconds, setRestSeconds] = useState(20);
+  const {
+    modeId,
+    workSeconds,
+    restSeconds,
+    setWorkSeconds,
+    setRestSeconds,
+    selectMode,
+  } = useTimerPreferences();
 
   const mode = useMemo(() => MODES.find((item) => item.id === modeId)!, [modeId]);
 
@@ -80,11 +86,10 @@ export default function HomeScreen() {
                     mode={item}
                     selected={item.id === modeId}
                     onPress={() => {
-                      setModeId(item.id);
-                      setWorkSeconds(item.defaultWorkSeconds);
-                      if (item.defaultRestSeconds) {
-                        setRestSeconds(item.defaultRestSeconds);
-                      }
+                      selectMode(item.id, {
+                        workSeconds: item.defaultWorkSeconds,
+                        restSeconds: item.defaultRestSeconds,
+                      });
                     }}
                   />
                 ))}

@@ -60,3 +60,4 @@ npm run ios      # iOS Simulator (macOS)
 - `expo-audio` for beep cues
 - `expo-keep-awake` so the screen stays on during a session
 - `expo-haptics` for native impact feedback with beeps
+- `@react-native-async-storage/async-storage` for last-used mode and durations
