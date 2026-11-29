@@ -129,11 +129,14 @@ Fixes from this phase:
 
 **Exit criteria:** Same mode behaviors on Android, or explicitly deferred with a note in this doc. ✅ Met.
 
-### Phase 4 — Close the initial implementation
+### Phase 4 — Close the initial implementation ✅
 
-1. Update `README.md` if run steps or known limitations changed (e.g. “web verified; Android deferred”).
-2. Mark the checklist below complete.
+1. [x] Update `README.md` if run steps or known limitations changed.
+   - Documented web + Android verification, Expo Go SDK 58 note, wake-lock / iOS Exit / background-audio limitations, and lint script.
+2. [x] Mark the checklist below complete.
 3. Commit when ready (separate step; only when requested).
+
+**Initial implementation: complete.**
 
 ## Done checklist
 
