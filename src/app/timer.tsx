@@ -26,12 +26,14 @@ function asSeconds(value: string | string[] | undefined, fallback: number): numb
   return Math.round(parsed);
 }
 
-export default function TimerScreen() {
-  const params = useLocalSearchParams<{ mode?: string; work?: string; rest?: string }>();
-  const modeId = asMode(params.mode);
+type SessionProps = {
+  modeId: TimerModeId;
+  workSeconds: number;
+  restSeconds: number;
+};
+
+function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
   const mode = getMode(modeId);
-  const workSeconds = asSeconds(params.work, mode.defaultWorkSeconds);
-  const restSeconds = asSeconds(params.rest, mode.defaultRestSeconds ?? 20);
   const { beepSingle, beepDouble } = useBeeps();
 
   const timer = useWorkoutTimer({
@@ -93,7 +95,7 @@ export default function TimerScreen() {
             accessibilityLabel="Back to modes"
             onPress={() => {
               timer.reset();
-              router.back();
+              router.replace('/');
             }}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}
           >
@@ -137,6 +139,23 @@ export default function TimerScreen() {
         </View>
       </SafeAreaView>
     </View>
+  );
+}
+
+export default function TimerScreen() {
+  const params = useLocalSearchParams<{ mode?: string; work?: string; rest?: string }>();
+  const modeId = asMode(params.mode);
+  const mode = getMode(modeId);
+  const workSeconds = asSeconds(params.work, mode.defaultWorkSeconds);
+  const restSeconds = asSeconds(params.rest, mode.defaultRestSeconds ?? 20);
+
+  return (
+    <TimerSession
+      key={`${modeId}-${workSeconds}-${restSeconds}`}
+      modeId={modeId}
+      workSeconds={workSeconds}
+      restSeconds={restSeconds}
+    />
   );
 }
 

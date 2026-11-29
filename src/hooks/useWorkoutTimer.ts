@@ -45,7 +45,16 @@ export function useWorkoutTimer({
     workMsRef.current = workSeconds * 1000;
     restMsRef.current = restSeconds * 1000;
     modeRef.current = mode;
-    if (!runningRef.current && phaseRef.current === 'idle') {
+    // Re-seat stopped sessions when config changes (including after "done"),
+    // so revisiting / deep-linking with new params does not keep stale state.
+    if (!runningRef.current) {
+      endAtRef.current = null;
+      transitioningRef.current = false;
+      phaseRef.current = 'idle';
+      roundRef.current = 0;
+      setPhase('idle');
+      setRound(0);
+      setRunning(false);
       setRemainingMs(workSeconds * 1000);
       setTotalMs(workSeconds * 1000);
     }
@@ -128,6 +137,7 @@ export function useWorkoutTimer({
   }, [applySnapshot, remainingMs]);
 
   const start = useCallback(async () => {
+    transitioningRef.current = false;
     await beginWork(1, true);
   }, [beginWork]);
 

@@ -39,7 +39,7 @@ The MVP UI and timer engine are already in the repo:
 | UI pieces | `src/components/*`, `src/lib/theme.ts` | Done |
 | Expo config | `app.json`, `package.json` | Done |
 | Local Node toolchain | machine dependency | **Done** (Node v26.13.1, npm 12.2.3; `npm install` OK) |
-| Verified demo run | web / Expo Go | **Done** (web smoke test on :3847; Expo Go optional) |
+| Verified demo run | web / Expo Go | **Done** (web :3847 + Android emulator Expo Go) |
 | Lint + typecheck gate | `npm run lint`, `npm run typecheck` | **Done** (eslint-config-expo installed; TimerRing lint fix) |
 
 ## Phases
@@ -105,17 +105,29 @@ npm run lint
 
 **Exit criteria:** Typecheck and lint clean; smoke checklist still passes. ✅ Met.
 
-### Phase 3 — Optional native check (Windows)
+### Phase 3 — Optional native check (Windows) ✅
 
-Only if Android Studio + an emulator (or a USB device with Expo Go) is already available:
+Ran on emulator **Medium_Phone_API_36.1** with Expo Go SDK 58 (`npx expo-go download android 58` + `adb install`).
 
 ```powershell
-npm run android
+npx expo start --android --port 8081
 ```
 
-Confirm beeps and haptics on device; keep-awake keeps the screen on during a short session.
+Verified on device:
 
-**Exit criteria:** Same mode behaviors on Android, or explicitly deferred with a note in this doc.
+- [x] Home loads (**True Workout Timer**, modes, Open timer)
+- [x] **Standard** runs to Complete
+- [x] **Repeat** advances rounds (observed Round 13+)
+- [x] **Work / Rest** enters Rest phase
+- [x] Audio path active (`AudioMix` wakelock while beeping)
+- [x] Screen stay-awake held (`SCREEN_BRIGHT_WAKE_LOCK` via Expo Go)
+
+Fixes from this phase:
+
+- Modes uses `router.replace('/')` (deep-linked timer had no back stack)
+- Timer session remounts on param key; stopped sessions reseat when mode/durations change
+
+**Exit criteria:** Same mode behaviors on Android, or explicitly deferred with a note in this doc. ✅ Met.
 
 ### Phase 4 — Close the initial implementation
 
@@ -130,7 +142,7 @@ Confirm beeps and haptics on device; keep-awake keeps the screen on during a sho
 - [x] Standard / Repeat / Work–Rest verified with correct beeps
 - [x] Pause, resume, reset verified
 - [x] `npm run typecheck` and `npm run lint` pass
-- [ ] (Optional) Android Expo Go / emulator verified
+- [x] (Optional) Android Expo Go / emulator verified
 
 ## Suggested follow-ups (after MVP)
 
