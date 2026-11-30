@@ -153,10 +153,10 @@ Not required to finish the initial implementation:
 
 1. [x] Persist last-used mode and durations (`@react-native-async-storage/async-storage` via `useTimerPreferences`)
 2. Round-count limit for Repeat and Work / Rest
-3. Pre-start countdown (3-2-1)
+3. [x] Pre-start countdown (3-2-1) with enable/disable option (default on)
 4. Background-safe cues (`enableBackgroundPlayback` + audio mode changes)
 5. EAS development / preview builds (`eas.json`, `npx eas-cli@latest build`)
-6. Automated tests around `useWorkoutTimer` phase transitions
+6. [x] Automated tests around `useWorkoutTimer` phase transitions (`npm test`)
 
 ## Commands reference
 
@@ -169,3 +169,4 @@ Not required to finish the initial implementation:
 | `npm run build` | Static web export (`expo export -p web`) |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | Expo lint |
+| `npm test` | Jest unit tests |

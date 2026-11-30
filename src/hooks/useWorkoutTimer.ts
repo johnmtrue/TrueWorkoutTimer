@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { TimerModeId, TimerPhase } from '@/constants/modes';
+import {
+  PRE_START_COUNTDOWN_SECONDS,
+  type TimerModeId,
+  type TimerPhase,
+} from '@/constants/modes';
 
 type Options = {
   mode: TimerModeId;
   workSeconds: number;
   restSeconds: number;
+  preStartCountdown: boolean;
   onSingleBeep: () => void | Promise<void>;
   onDoubleBeep: () => void | Promise<void>;
 };
@@ -21,6 +26,7 @@ export function useWorkoutTimer({
   mode,
   workSeconds,
   restSeconds,
+  preStartCountdown,
   onSingleBeep,
   onDoubleBeep,
 }: Options) {
@@ -38,18 +44,22 @@ export function useWorkoutTimer({
   const workMsRef = useRef(workSeconds * 1000);
   const restMsRef = useRef(restSeconds * 1000);
   const modeRef = useRef(mode);
+  const preStartCountdownRef = useRef(preStartCountdown);
   const onSingleBeepRef = useRef(onSingleBeep);
   const onDoubleBeepRef = useRef(onDoubleBeep);
+  const lastCountdownSecondRef = useRef<number | null>(null);
 
   useEffect(() => {
     workMsRef.current = workSeconds * 1000;
     restMsRef.current = restSeconds * 1000;
     modeRef.current = mode;
+    preStartCountdownRef.current = preStartCountdown;
     // Re-seat stopped sessions when config changes (including after "done"),
     // so revisiting / deep-linking with new params does not keep stale state.
     if (!runningRef.current) {
       endAtRef.current = null;
       transitioningRef.current = false;
+      lastCountdownSecondRef.current = null;
       phaseRef.current = 'idle';
       roundRef.current = 0;
       setPhase('idle');
@@ -58,7 +68,7 @@ export function useWorkoutTimer({
       setRemainingMs(workSeconds * 1000);
       setTotalMs(workSeconds * 1000);
     }
-  }, [workSeconds, restSeconds, mode]);
+  }, [workSeconds, restSeconds, mode, preStartCountdown]);
 
   useEffect(() => {
     onSingleBeepRef.current = onSingleBeep;
@@ -86,6 +96,7 @@ export function useWorkoutTimer({
     async (nextRound: number, playStartBeep: boolean) => {
       const duration = workMsRef.current;
       endAtRef.current = Date.now() + duration;
+      lastCountdownSecondRef.current = null;
       applySnapshot({
         phase: 'work',
         remainingMs: duration,
@@ -100,6 +111,20 @@ export function useWorkoutTimer({
     [applySnapshot]
   );
 
+  const beginCountdown = useCallback(async () => {
+    const duration = PRE_START_COUNTDOWN_SECONDS * 1000;
+    endAtRef.current = Date.now() + duration;
+    lastCountdownSecondRef.current = PRE_START_COUNTDOWN_SECONDS;
+    applySnapshot({
+      phase: 'countdown',
+      remainingMs: duration,
+      totalMs: duration,
+      round: 0,
+      running: true,
+    });
+    await onSingleBeepRef.current();
+  }, [applySnapshot]);
+
   const beginRest = useCallback(async () => {
     const duration = restMsRef.current;
     endAtRef.current = Date.now() + duration;
@@ -113,6 +138,7 @@ export function useWorkoutTimer({
 
   const reset = useCallback(() => {
     endAtRef.current = null;
+    lastCountdownSecondRef.current = null;
     applySnapshot({
       phase: 'idle',
       remainingMs: workMsRef.current,
@@ -138,8 +164,12 @@ export function useWorkoutTimer({
 
   const start = useCallback(async () => {
     transitioningRef.current = false;
+    if (preStartCountdownRef.current) {
+      await beginCountdown();
+      return;
+    }
     await beginWork(1, true);
-  }, [beginWork]);
+  }, [beginCountdown, beginWork]);
 
   useEffect(() => {
     if (!running) return;
@@ -149,6 +179,16 @@ export function useWorkoutTimer({
       const left = endAtRef.current - Date.now();
       if (left > 0) {
         setRemainingMs(left);
+        if (phaseRef.current === 'countdown') {
+          const second = Math.max(1, Math.ceil(left / 1000));
+          if (
+            lastCountdownSecondRef.current != null &&
+            second < lastCountdownSecondRef.current
+          ) {
+            lastCountdownSecondRef.current = second;
+            void onSingleBeepRef.current();
+          }
+        }
         return;
       }
 
@@ -160,6 +200,12 @@ export function useWorkoutTimer({
 
       void (async () => {
         try {
+          if (currentPhase === 'countdown') {
+            // Countdown already provided 3-2-1 cues; skip interval start beep.
+            await beginWork(1, false);
+            return;
+          }
+
           if (currentMode === 'standard') {
             await onDoubleBeepRef.current();
             applySnapshot({ phase: 'done', remainingMs: 0, running: false });

@@ -3,6 +3,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
   useWindowDimensions,
@@ -13,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModeCard } from '@/components/ModeCard';
 import { TimeStepper } from '@/components/TimeStepper';
 import { APP_NAME } from '@/constants/app';
-import { MODES } from '@/constants/modes';
+import { MODES, PRE_START_COUNTDOWN_SECONDS } from '@/constants/modes';
 import { useTimerPreferences } from '@/hooks/useTimerPreferences';
 import { exitApp } from '@/lib/exitApp';
 import { colors, spacing } from '@/lib/theme';
@@ -25,8 +26,10 @@ export default function HomeScreen() {
     modeId,
     workSeconds,
     restSeconds,
+    preStartCountdown,
     setWorkSeconds,
     setRestSeconds,
+    setPreStartCountdown,
     selectMode,
   } = useTimerPreferences();
 
@@ -39,6 +42,7 @@ export default function HomeScreen() {
         mode: modeId,
         work: String(workSeconds),
         rest: String(restSeconds),
+        countdown: preStartCountdown ? '1' : '0',
       },
     });
   };
@@ -114,6 +118,25 @@ export default function HomeScreen() {
                   />
                 ) : null}
                 <Text style={styles.hint}>{mode.detail}</Text>
+              </View>
+
+              <Text style={styles.sectionLabel}>Options</Text>
+              <View style={styles.settingsCard}>
+                <View style={styles.optionRow}>
+                  <View style={styles.optionCopy}>
+                    <Text style={styles.optionTitle}>Pre-start countdown</Text>
+                    <Text style={styles.optionHint}>
+                      {PRE_START_COUNTDOWN_SECONDS}-second 3 · 2 · 1 before work begins
+                    </Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Pre-start countdown"
+                    value={preStartCountdown}
+                    onValueChange={setPreStartCountdown}
+                    trackColor={{ false: 'rgba(18, 36, 31, 0.18)', true: colors.tealSoft }}
+                    thumbColor={preStartCountdown ? colors.teal : colors.surface}
+                  />
+                </View>
               </View>
 
               <Pressable
@@ -245,6 +268,27 @@ const styles = StyleSheet.create({
     fontFamily: 'DMSans_400Regular',
     fontSize: 14,
     lineHeight: 21,
+    color: colors.inkMuted,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  optionCopy: {
+    flex: 1,
+    gap: 4,
+  },
+  optionTitle: {
+    fontFamily: 'DMSans_700Bold',
+    fontSize: 16,
+    color: colors.ink,
+  },
+  optionHint: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.inkMuted,
   },
   cta: {

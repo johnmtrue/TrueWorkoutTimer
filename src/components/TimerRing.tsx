@@ -14,6 +14,7 @@ type Props = {
 
 function phaseColor(phase: TimerPhase): string {
   if (phase === 'rest') return colors.rest;
+  if (phase === 'countdown') return colors.teal;
   if (phase === 'done') return colors.teal;
   return colors.accent;
 }

@@ -8,12 +8,14 @@ export type TimerPreferences = {
   modeId: TimerModeId;
   workSeconds: number;
   restSeconds: number;
+  preStartCountdown: boolean;
 };
 
 export const DEFAULT_PREFERENCES: TimerPreferences = {
   modeId: 'interval',
   workSeconds: 40,
   restSeconds: 20,
+  preStartCountdown: true,
 };
 
 function asModeId(value: unknown): TimerModeId | null {
@@ -39,6 +41,8 @@ export function normalizePreferences(raw: unknown): TimerPreferences {
     restSeconds: Number.isFinite(restRaw)
       ? clampSeconds(restRaw)
       : (mode.defaultRestSeconds ?? DEFAULT_PREFERENCES.restSeconds),
+    // Default enabled; only an explicit false disables it.
+    preStartCountdown: record.preStartCountdown === false ? false : true,
   };
 }
 

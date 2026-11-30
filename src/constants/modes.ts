@@ -1,6 +1,9 @@
 export type TimerModeId = 'standard' | 'repeat' | 'interval';
 
-export type TimerPhase = 'idle' | 'work' | 'rest' | 'done';
+export type TimerPhase = 'idle' | 'countdown' | 'work' | 'rest' | 'done';
+
+/** Fixed pre-start countdown length when the option is enabled. */
+export const PRE_START_COUNTDOWN_SECONDS = 3;
 
 export type ModeDefinition = {
   id: TimerModeId;

@@ -40,11 +40,16 @@ export function useTimerPreferences() {
     setPrefs((current) => ({ ...current, restSeconds }));
   };
 
+  const setPreStartCountdown = (preStartCountdown: boolean) => {
+    setPrefs((current) => ({ ...current, preStartCountdown }));
+  };
+
   const selectMode = (
     modeId: TimerModeId,
     defaults: { workSeconds: number; restSeconds?: number }
   ) => {
     setPrefs((current) => ({
+      ...current,
       modeId,
       workSeconds: defaults.workSeconds,
       restSeconds: defaults.restSeconds ?? current.restSeconds,
@@ -56,9 +61,11 @@ export function useTimerPreferences() {
     modeId: prefs.modeId,
     workSeconds: prefs.workSeconds,
     restSeconds: prefs.restSeconds,
+    preStartCountdown: prefs.preStartCountdown,
     setModeId,
     setWorkSeconds,
     setRestSeconds,
+    setPreStartCountdown,
     selectMode,
   };
 }

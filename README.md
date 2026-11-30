@@ -19,6 +19,8 @@ See `docs/INITIAL_IMPLEMENTATION_PLAN.md` for the phased checklist and follow-up
 2. **Repeat** — repeats the same work interval forever (double beep at the end of each round).
 3. **Work / Rest** — settable work and rest times. Single beep starts work, double beep ends work and begins rest, then the cycle repeats.
 
+Optional **pre-start countdown** (default on): a 3 · 2 · 1 cue before work begins. Toggle it under Options on the home screen.
+
 ## Run locally
 
 Requires Node.js LTS and npm.
@@ -53,6 +55,8 @@ npm run ios      # iOS Simulator (macOS)
 | `npm run build` | Static web export |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | Expo ESLint |
+| `npm test` | Jest unit tests |
+| `npm run test:watch` | Jest in watch mode |
 
 ## Stack
 

@@ -26,13 +26,21 @@ function asSeconds(value: string | string[] | undefined, fallback: number): numb
   return Math.round(parsed);
 }
 
+function asFlag(value: string | string[] | undefined, fallback: boolean): boolean {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw === '1' || raw === 'true') return true;
+  if (raw === '0' || raw === 'false') return false;
+  return fallback;
+}
+
 type SessionProps = {
   modeId: TimerModeId;
   workSeconds: number;
   restSeconds: number;
+  preStartCountdown: boolean;
 };
 
-function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
+function TimerSession({ modeId, workSeconds, restSeconds, preStartCountdown }: SessionProps) {
   const mode = getMode(modeId);
   const { beepSingle, beepDouble } = useBeeps();
 
@@ -40,6 +48,7 @@ function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
     mode: modeId,
     workSeconds,
     restSeconds,
+    preStartCountdown,
     onSingleBeep: beepSingle,
     onDoubleBeep: beepDouble,
   });
@@ -55,12 +64,16 @@ function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
 
   const phaseLabel = useMemo(() => {
     if (timer.phase === 'done') return 'Complete';
+    if (timer.phase === 'countdown') return 'Get ready';
     if (timer.phase === 'rest') return 'Rest';
     if (timer.phase === 'work') return modeId === 'standard' ? 'Counting' : 'Work';
     return 'Ready';
   }, [timer.phase, modeId]);
 
   const meta = useMemo(() => {
+    if (timer.phase === 'countdown') {
+      return 'Starting in a moment';
+    }
     if (modeId === 'standard') {
       return `Ends at ${formatTime(workSeconds)}`;
     }
@@ -81,7 +94,9 @@ function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
         colors={
           timer.phase === 'rest'
             ? ['#D9E8F2', '#C5D6CF', '#E8F3EF']
-            : ['#F3E6D8', '#D5E4DD', '#CBDDE6']
+            : timer.phase === 'countdown'
+              ? ['#D7EBE4', '#C5D6CF', '#CBDDE6']
+              : ['#F3E6D8', '#D5E4DD', '#CBDDE6']
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -131,9 +146,13 @@ function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
             onReset={timer.reset}
           />
           <Text style={styles.cue}>
-            {modeId === 'standard' && 'Double beep when time is up.'}
-            {modeId === 'repeat' && 'Double beep at the end of every round.'}
-            {modeId === 'interval' &&
+            {timer.phase === 'countdown' && '3 · 2 · 1 then the workout begins.'}
+            {timer.phase !== 'countdown' && modeId === 'standard' && 'Double beep when time is up.'}
+            {timer.phase !== 'countdown' &&
+              modeId === 'repeat' &&
+              'Double beep at the end of every round.'}
+            {timer.phase !== 'countdown' &&
+              modeId === 'interval' &&
               'Single beep starts work. Double beep ends work and starts rest.'}
           </Text>
         </View>
@@ -143,18 +162,25 @@ function TimerSession({ modeId, workSeconds, restSeconds }: SessionProps) {
 }
 
 export default function TimerScreen() {
-  const params = useLocalSearchParams<{ mode?: string; work?: string; rest?: string }>();
+  const params = useLocalSearchParams<{
+    mode?: string;
+    work?: string;
+    rest?: string;
+    countdown?: string;
+  }>();
   const modeId = asMode(params.mode);
   const mode = getMode(modeId);
   const workSeconds = asSeconds(params.work, mode.defaultWorkSeconds);
   const restSeconds = asSeconds(params.rest, mode.defaultRestSeconds ?? 20);
+  const preStartCountdown = asFlag(params.countdown, true);
 
   return (
     <TimerSession
-      key={`${modeId}-${workSeconds}-${restSeconds}`}
+      key={`${modeId}-${workSeconds}-${restSeconds}-${preStartCountdown ? 1 : 0}`}
       modeId={modeId}
       workSeconds={workSeconds}
       restSeconds={restSeconds}
+      preStartCountdown={preStartCountdown}
     />
   );
 }
